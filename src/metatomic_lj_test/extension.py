@@ -55,7 +55,7 @@ class LennardJonesExtension(torch.nn.Module):
         if "energy" not in outputs:
             return {}
 
-        per_atoms = outputs["energy"].per_atom
+        per_atoms = outputs["energy"].sample_kind == "atom"
 
         all_energies = []
         # Initialize device so we can access it outside of the for loop

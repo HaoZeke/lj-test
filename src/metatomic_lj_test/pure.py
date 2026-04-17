@@ -140,8 +140,9 @@ class LennardJonesPurePyTorch(torch.nn.Module):
             # randomly shuffle the samples to make sure the different engines handle
             # out of order samples
             indexes = torch.randperm(len(samples_list))
-            if ("energy" in outputs and outputs["energy"].per_atom) or (
-                "energy/doubled" in outputs and outputs["energy/doubled"].per_atom
+            if ("energy" in outputs and outputs["energy"].sample_kind == "atom") or (
+                "energy/doubled" in outputs
+                and outputs["energy/doubled"].sample_kind == "atom"
             ):
                 energies_per_atom_values = energies_per_atom_values[indexes]
 
@@ -167,8 +168,9 @@ class LennardJonesPurePyTorch(torch.nn.Module):
         )
         single_key = Labels("_", torch.tensor([[0]], device=device))
 
-        if ("energy" in outputs and outputs["energy"].per_atom) or (
-            "energy/doubled" in outputs and outputs["energy/doubled"].per_atom
+        if ("energy" in outputs and outputs["energy"].sample_kind == "atom") or (
+            "energy/doubled" in outputs
+            and outputs["energy/doubled"].sample_kind == "atom"
         ):
             energy_block = TensorBlock(
                 values=energies_per_atom_values,
@@ -204,7 +206,7 @@ class LennardJonesPurePyTorch(torch.nn.Module):
                 if variant not in outputs:
                     continue
 
-                if outputs[variant].per_atom:
+                if outputs[variant].sample_kind == "atom":
                     ensemble_block = TensorBlock(
                         values=energies_per_atom_values.repeat(1, n_ensemble_members),
                         samples=per_atom_samples,
@@ -236,7 +238,7 @@ class LennardJonesPurePyTorch(torch.nn.Module):
                 if variant not in outputs:
                     continue
 
-                if outputs[variant].per_atom:
+                if outputs[variant].sample_kind == "atom":
                     selected_systems = per_atom_samples.column("system")
                     energy_uncertainty = torch.vstack(
                         [
